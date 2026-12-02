@@ -105,6 +105,70 @@ jobs:
             reports/hurl-junit.xml
             reports/hurl-html/
           if-no-files-found: warn
+
+  performance:
+    needs: tests-api
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Installer JMeter 5.6.3
+        run: |
+          curl --fail --silent --show-error --location \
+            https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.zip \
+            --output "$RUNNER_TEMP/apache-jmeter-5.6.3.zip"
+          unzip -q "$RUNNER_TEMP/apache-jmeter-5.6.3.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/apache-jmeter-5.6.3/bin/jmeter" --version
+      - name: Construire l'API
+        run: ./mvnw -B package -DskipTests
+      - name: Lancer l'API et vérifier les performances
+        run: |
+          java -jar target/mediatheque-api.jar > api.log 2>&1 &
+
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/health > /dev/null; then
+              echo "API prête"
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "L'API n'a pas répondu après 60 secondes"
+              exit 1
+            fi
+            sleep 2
+          done
+
+          "$RUNNER_TEMP/apache-jmeter-5.6.3/bin/jmeter" \
+            -n -t perf/recherche.jmx \
+            -Jutilisateurs=20 \
+            -l resultats.jtl \
+            -e -o rapport-jmeter
+
+          p95=$(jq -er '.Total.pct2ResTime' rapport-jmeter/statistics.json)
+          echo "P95 avec 20 usagers : ${p95} ms"
+          if ! jq -e '.Total.pct2ResTime <= 300' rapport-jmeter/statistics.json > /dev/null; then
+            echo "::error::Le P95 dépasse 300 ms"
+            exit 1
+          fi
+      - name: Afficher les logs de l'API en cas d'échec
+        if: failure()
+        run: |
+          if [ -f api.log ]; then
+            cat api.log
+          else
+            echo "Le fichier api.log n'a pas été créé"
+          fi
+      - name: Publier le rapport JMeter
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-jmeter
+          path: rapport-jmeter/
+          if-no-files-found: warn
+
   tests-integration:
     needs: tests-unitaires
     runs-on: ubuntu-latest

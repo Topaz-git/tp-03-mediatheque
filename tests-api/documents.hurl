@@ -21,3 +21,8 @@ GET {{base}}/api/documents/X-99999
 HTTP 404
 [Asserts]
 jsonpath "$.erreur" exists
+
+GET {{base}}/api/documents?titre=germinal
+HTTP 200
+[Asserts]
+duration < 300
