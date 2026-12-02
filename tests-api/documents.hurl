@@ -1,6 +1,7 @@
 GET {{base}}/api/documents?titre=mis%C3%A9rables
 HTTP 200
 [Asserts]
+header "Access-Control-Allow-Origin" == "https://portail.ville-les-tilleuls.example"
 jsonpath "$[0].code" == "L-00001"
 jsonpath "$[0].titre" == "Les Misérables"
 [Captures]

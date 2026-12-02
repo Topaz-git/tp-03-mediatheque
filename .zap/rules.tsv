@@ -1,0 +1,1 @@
+# Add one tab-delimited ZAP rule per triaged alert: ID, IGNORE/WARN/FAIL, justification.
