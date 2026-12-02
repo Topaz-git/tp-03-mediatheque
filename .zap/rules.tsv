@@ -1,0 +1,2 @@
+# Add one tab-delimited ZAP rule per triaged alert: ID, IGNORE/WARN/FAIL, justification.
+10049	IGNORE	Non-storable is intentional: API responses may contain user-specific data; the no-store policy is covered by security-headers.hurl.

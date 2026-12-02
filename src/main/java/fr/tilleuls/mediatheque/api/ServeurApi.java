@@ -262,11 +262,18 @@ public class ServeurApi {
 
     private void envoyer(HttpExchange echange, int statut, String type, byte[] corps) throws IOException {
         echange.getResponseHeaders().set("Content-Type", type);
-        // Le portail de la ville appelle l'API depuis le navigateur
-        echange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
-        // Pour le support : savoir quelle version tourne sans avoir accès au serveur
-        echange.getResponseHeaders().set("Server", "Mediatheque-API/1.4.0");
-        echange.getResponseHeaders().set("X-Powered-By", "Java/" + System.getProperty("java.version"));
+        echange.getResponseHeaders().set("Access-Control-Allow-Origin",
+                "https://portail.ville-les-tilleuls.example");
+        echange.getResponseHeaders().set("X-Frame-Options", "DENY");
+        echange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        echange.getResponseHeaders().set("Content-Security-Policy",
+                "default-src 'self'; base-uri 'none'; object-src 'none'; "
+                        + "frame-ancestors 'none'; form-action 'self'");
+        echange.getResponseHeaders().set("Cache-Control", "no-store");
+        echange.getResponseHeaders().set("Permissions-Policy",
+                "camera=(), microphone=(), geolocation=()");
+        echange.getResponseHeaders().set("Cross-Origin-Embedder-Policy", "require-corp");
+        echange.getResponseHeaders().set("Cross-Origin-Opener-Policy", "same-origin");
         echange.sendResponseHeaders(statut, corps.length);
         try (OutputStream sortie = echange.getResponseBody()) {
             sortie.write(corps);
