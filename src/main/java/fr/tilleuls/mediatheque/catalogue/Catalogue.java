@@ -14,9 +14,12 @@ import java.util.Optional;
 public class Catalogue {
 
     private final List<Document> documents = new ArrayList<>();
+    private final List<String> titresNormalises = new ArrayList<>();
 
     public synchronized void ajouter(Document document) {
+        String titreNormalise = sansAccents(document.titre());
         documents.add(document);
+        titresNormalises.add(titreNormalise);
     }
 
     public Optional<Document> parCode(String code) {
@@ -33,8 +36,9 @@ public class Catalogue {
     public synchronized List<Document> rechercherParTitre(String texte, int maximum) {
         String recherche = sansAccents(texte);
         List<Document> resultats = new ArrayList<>();
-        for (Document document : documents) {
-            if (sansAccents(document.titre()).contains(recherche)) {
+        for (int i = 0; i < documents.size(); i++) {
+            if (titresNormalises.get(i).contains(recherche)) {
+                Document document = documents.get(i);
                 resultats.add(document);
                 if (resultats.size() == maximum) {
                     break;

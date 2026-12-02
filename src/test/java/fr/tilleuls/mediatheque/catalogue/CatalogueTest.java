@@ -45,6 +45,14 @@ class CatalogueTest {
     }
 
     @Test
+    void la_recherche_prend_en_compte_les_documents_ajoutes_apres_la_creation() {
+        Document nouveau = new Document("L-00003", "Le Comte de Monte-Cristo", TypeDocument.LIVRE);
+        catalogue.ajouter(nouveau);
+
+        assertEquals(List.of(nouveau), catalogue.rechercherParTitre("monte", 20));
+    }
+
+    @Test
     void on_trouve_un_document_par_son_code() {
         assertEquals(Optional.of(asterix), catalogue.parCode("B-00001"));
         assertEquals(Optional.empty(), catalogue.parCode("X-99999"));
