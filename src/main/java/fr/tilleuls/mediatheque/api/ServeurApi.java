@@ -267,11 +267,13 @@ public class ServeurApi {
         echange.getResponseHeaders().set("X-Frame-Options", "DENY");
         echange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
         echange.getResponseHeaders().set("Content-Security-Policy",
-                "default-src 'self'; frame-ancestors 'none'");
+                "default-src 'self'; base-uri 'none'; object-src 'none'; "
+                        + "frame-ancestors 'none'; form-action 'self'");
         echange.getResponseHeaders().set("Cache-Control", "no-store");
         echange.getResponseHeaders().set("Permissions-Policy",
                 "camera=(), microphone=(), geolocation=()");
         echange.getResponseHeaders().set("Cross-Origin-Embedder-Policy", "require-corp");
+        echange.getResponseHeaders().set("Cross-Origin-Opener-Policy", "same-origin");
         echange.sendResponseHeaders(statut, corps.length);
         try (OutputStream sortie = echange.getResponseBody()) {
             sortie.write(corps);

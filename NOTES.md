@@ -24,14 +24,17 @@
 - L'alerte 10020 (anti-clickjacking) est traitée avec `X-Frame-Options: DENY` et
   `frame-ancestors 'none'`.
 - L'alerte 10021 (MIME sniffing) est traitée avec `X-Content-Type-Options: nosniff`.
-- L'alerte 10038 (CSP absente) est traitée avec une politique restrictive :
-  `default-src 'self'; frame-ancestors 'none'`.
-- L'alerte 10049 (contenu stockable) est traitée avec `Cache-Control: no-store`,
-  également sur les réponses d'erreur.
+- L'alerte 10038 (CSP absente) est traitée avec une politique restrictive.
+- L'alerte 10049-1 (`Non-Storable Content`) est informative et résulte de
+  `Cache-Control: no-store`, conservé pour empêcher le stockage des réponses API
+  et des réponses d'erreur. Elle est ignorée avec justification dans
+  `.zap/rules.tsv`; le test Hurl vérifie que `no-store` reste présent.
 - L'alerte 10063 (Permissions Policy absente) est traitée en désactivant la
   caméra, le microphone et la géolocalisation, inutiles à l'API.
-- L'alerte 90004 (COEP absent) est traitée avec
-  `Cross-Origin-Embedder-Policy: require-corp`.
-- Ces six alertes ont été corrigées dans le code ; elles ne sont pas ignorées dans
-  `.zap/rules.tsv`. Le scan doit être relancé sur GitHub pour confirmer les
-  corrections.
+- Le contrôle 90004-2 (COEP) passe avec `Cross-Origin-Embedder-Policy: require-corp`.
+  Le nouvel avertissement 90004-3 (COOP absent) est traité avec
+  `Cross-Origin-Opener-Policy: same-origin`.
+- L'avertissement 10055-13 (directive CSP sans fallback) est traité en définissant
+  explicitement `base-uri`, `object-src`, `frame-ancestors` et `form-action`.
+- Les alertes corrigées ne sont pas ignorées. Le scan doit être relancé sur GitHub
+  pour confirmer les corrections.
