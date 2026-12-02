@@ -48,6 +48,63 @@ jobs:
           name: rapport-pit
           path: target/pit-reports/
 
+  tests-api:
+    needs: tests-unitaires
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Installer Hurl 8.1.0
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/Orange-OpenSource/hurl/releases/download/8.1.0/hurl_8.1.0_amd64.deb \
+            --output /tmp/hurl_8.1.0_amd64.deb
+          sudo apt-get install --yes /tmp/hurl_8.1.0_amd64.deb
+          hurl --version
+      - name: Construire et tester l'API
+        run: |
+          ./mvnw -B package -DskipTests
+          java -jar target/mediatheque-api.jar > api.log 2>&1 &
+
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/health > /dev/null; then
+              echo "API prête"
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "L'API n'a pas répondu après 60 secondes"
+              exit 1
+            fi
+            sleep 2
+          done
+
+          mkdir -p reports/hurl-html
+          hurl --test \
+            --variable base=http://localhost:8080 \
+            --report-junit reports/hurl-junit.xml \
+            --report-html reports/hurl-html \
+            tests-api/
+      - name: Afficher les logs de l'API en cas d'échec
+        if: failure()
+        run: |
+          if [ -f api.log ]; then
+            cat api.log
+          else
+            echo "Le fichier api.log n'a pas été créé"
+          fi
+      - name: Publier les rapports Hurl
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-tests-api
+          path: |
+            reports/hurl-junit.xml
+            reports/hurl-html/
+          if-no-files-found: warn
   tests-integration:
     needs: tests-unitaires
     runs-on: ubuntu-latest
