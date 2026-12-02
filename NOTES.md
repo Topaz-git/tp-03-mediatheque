@@ -15,11 +15,23 @@
 
 ## MED-305 - Scan de sécurité
 
-- L'en-tête CORS autorisait toutes les origines (`*`). Le contrat indique que seul
-  le portail de la ville appelle l'API depuis un navigateur : l'origine a été
-  restreinte à `https://portail.ville-les-tilleuls.example`.
+- Le contrôle 10098 (configuration CORS) passe après restriction de l'en-tête :
+  le contrat indique que seul le portail de la ville appelle l'API depuis un
+  navigateur, donc l'origine est `https://portail.ville-les-tilleuls.example`
+  plutôt que `*`.
 - Les en-têtes `Server` et `X-Powered-By` révélaient la version de l'application et
-  de Java sans être requis par le contrat ; ils ont été retirés.
-- Le scan ZAP n'a pas encore été exécuté sur GitHub Actions. Aucun résultat n'est
-  donc inventorié ici ; les alertes du premier rapport devront être traitées avant
-  que le job soit vert.
+  de Java ; ils ont été retirés. ZAP confirme que les règles 10036 et 10037 passent.
+- L'alerte 10020 (anti-clickjacking) est traitée avec `X-Frame-Options: DENY` et
+  `frame-ancestors 'none'`.
+- L'alerte 10021 (MIME sniffing) est traitée avec `X-Content-Type-Options: nosniff`.
+- L'alerte 10038 (CSP absente) est traitée avec une politique restrictive :
+  `default-src 'self'; frame-ancestors 'none'`.
+- L'alerte 10049 (contenu stockable) est traitée avec `Cache-Control: no-store`,
+  également sur les réponses d'erreur.
+- L'alerte 10063 (Permissions Policy absente) est traitée en désactivant la
+  caméra, le microphone et la géolocalisation, inutiles à l'API.
+- L'alerte 90004 (COEP absent) est traitée avec
+  `Cross-Origin-Embedder-Policy: require-corp`.
+- Ces six alertes ont été corrigées dans le code ; elles ne sont pas ignorées dans
+  `.zap/rules.tsv`. Le scan doit être relancé sur GitHub pour confirmer les
+  corrections.

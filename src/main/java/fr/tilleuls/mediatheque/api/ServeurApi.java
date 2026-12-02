@@ -264,6 +264,14 @@ public class ServeurApi {
         echange.getResponseHeaders().set("Content-Type", type);
         echange.getResponseHeaders().set("Access-Control-Allow-Origin",
                 "https://portail.ville-les-tilleuls.example");
+        echange.getResponseHeaders().set("X-Frame-Options", "DENY");
+        echange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        echange.getResponseHeaders().set("Content-Security-Policy",
+                "default-src 'self'; frame-ancestors 'none'");
+        echange.getResponseHeaders().set("Cache-Control", "no-store");
+        echange.getResponseHeaders().set("Permissions-Policy",
+                "camera=(), microphone=(), geolocation=()");
+        echange.getResponseHeaders().set("Cross-Origin-Embedder-Policy", "require-corp");
         echange.sendResponseHeaders(statut, corps.length);
         try (OutputStream sortie = echange.getResponseBody()) {
             sortie.write(corps);
